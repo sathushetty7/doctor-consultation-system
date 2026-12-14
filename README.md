@@ -1,6 +1,6 @@
 # CareBook — Doctor Consultation Booking System
 
-A complete, functional **Doctor Consultation Booking System** built for the **Software Engineering and Project Management (SEPM) AAT-2** project (**USN: 43**).
+A complete, functional **Doctor Consultation Booking System** built with Python Flask, SQLite, HTML, CSS, and JavaScript.
 
 The application enables patients to discover doctors by specialization, check real-time slot availability, and book or cancel consultation appointments, while giving doctors and administrators dedicated portals to manage schedules, appointments, and clinic records.
 
@@ -42,7 +42,7 @@ doctor-consultation-system/
 ├── static/
 │   ├── css/style.css        # White, blue & teal healthcare stylesheet
 │   └── js/main.js           # Dynamic slot loading, demo autofill & UI helpers
-├── docs/                    # SEPM documentation & Mermaid diagrams
+├── docs/                    # Software engineering documentation & Mermaid diagrams
 │   ├── README.md
 │   ├── 01_problem_statement_and_objectives.md
 │   ├── 02_requirements_specification.md

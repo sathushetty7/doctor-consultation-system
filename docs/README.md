@@ -1,9 +1,6 @@
-# SEPM AAT-2 Project Documentation
+# Project Documentation
 
 **Project Title:** CareBook — Doctor Consultation Booking System  
-**Course:** Software Engineering and Project Management (SEPM)  
-**Assessment:** AAT-2  
-**USN:** 43  
 
 ## Documentation Index
 

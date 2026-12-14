@@ -1,7 +1,6 @@
 # 1. Problem Statement and Project Objectives
 
 **Project:** Doctor Consultation Booking System (CareBook)  
-**USN:** 43  
 
 ## 1.1 Problem Statement
 
@@ -23,4 +22,4 @@ The primary objectives of the **Doctor Consultation Booking System** are:
 3. **Role-Based Access Control:** Provide dedicated, password-protected portals for **Patients**, **Doctors**, and **Administrators**.
 4. **Doctor Schedule & Status Control:** Empower doctors to manage their weekly consultation availability slots and update appointment statuses (`Pending`, `Confirmed`, `Completed`, `Cancelled`) with clinical notes.
 5. **Centralized Clinic Administration:** Allow administrators to add, edit, and remove doctors, inspect registered patients, oversee all appointments, and monitor basic clinic statistics.
-6. **Maintainable SEPM Design:** Deliver clean, modular Python Flask and SQLite code backed by comprehensive software engineering documentation and automated test verification.
+6. **Maintainable Software Design:** Deliver clean, modular Python Flask and SQLite code backed by comprehensive software engineering documentation and automated test verification.
