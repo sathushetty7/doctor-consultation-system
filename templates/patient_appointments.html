@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}My Appointments | CareBook{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+    <div>
+        <h1 class="page-title">My Appointments</h1>
+        <p class="page-subtitle">Track consultation status, view doctor notes, or cancel upcoming appointments.</p>
+    </div>
+    <a href="{{ url_for('patient.doctors') }}" class="btn btn-primary btn-sm">+ Book New Appointment</a>
+</div>
+
+<div class="pill-row">
+    <a href="{{ url_for('patient.my_appointments') }}" class="spec-pill {% if not status_filter %}active{% endif %}">All</a>
+    {% for status in ['Pending', 'Confirmed', 'Completed', 'Cancelled'] %}
+        <a href="{{ url_for('patient.my_appointments', status=status) }}" class="spec-pill {% if status_filter == status %}active{% endif %}">{{ status }}</a>
+    {% endfor %}
+</div>
+
+{% if appointments %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Doctor</th>
+                    <th>Date &amp; Time Slot</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Doctor Notes</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                    <tr>
+                        <td>#{{ appt.id }}</td>
+                        <td>
+                            <strong>{{ appt.doctor_name }}</strong><br>
+                            <span style="font-size:0.82rem; color: var(--text-muted);">{{ appt.specialization }} &bull; &#8377;{{ appt.consultation_fee }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ appt.appointment_date }}</strong><br>
+                            <span style="font-size:0.84rem; color: var(--text-muted);">{{ appt.time_slot }}</span>
+                        </td>
+                        <td>{{ appt.reason }}</td>
+                        <td>
+                            <span class="status-badge status-{{ appt.status|lower }}">{{ appt.status }}</span>
+                        </td>
+                        <td>
+                            {% if appt.doctor_notes %}
+                                {{ appt.doctor_notes }}
+                            {% else %}
+                                <span style="color: var(--text-muted);">&mdash;</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if appt.status in ('Pending', 'Confirmed') %}
+                                <form action="{{ url_for('patient.cancel_appointment', appointment_id=appt.id) }}" method="POST" data-confirm="Are you sure you want to cancel appointment #{{ appt.id }}?">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger-outline btn-sm">Cancel</button>
+                                </form>
+                            {% else %}
+                                <span style="font-size:0.82rem; color: var(--text-muted);">No actions</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p style="margin: 0 0 0.85rem;">You have no appointments{% if status_filter %} with status "{{ status_filter }}"{% endif %} yet.</p>
+        <a href="{{ url_for('patient.doctors') }}" class="btn btn-primary btn-sm">Find a Doctor</a>
+    </div>
+{% endif %}
+{% endblock %}

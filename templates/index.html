@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Home | CareBook Doctor Consultation System{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div>
+        <span class="hero-badge">Digital Clinic Scheduling</span>
+        <h1>Book Trusted Doctor Consultations in Minutes</h1>
+        <p>
+            Search specialists by department, check real-time slot availability, and manage your upcoming medical appointments cleanly from one place.
+        </p>
+        <div class="hero-actions">
+            <a href="{{ url_for('patient.doctors') }}" class="btn btn-primary">Browse Available Doctors</a>
+            {% if not current_user %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-teal">Patient Registration</a>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-outline">Login</a>
+            {% elif current_user.role == 'patient' %}
+                <a href="{{ url_for('patient.my_appointments') }}" class="btn btn-outline">View My Appointments</a>
+            {% elif current_user.role == 'doctor' %}
+                <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-teal">Go to Doctor Dashboard</a>
+            {% elif current_user.role == 'admin' %}
+                <a href="{{ url_for('admin.dashboard') }}" class="btn btn-teal">Go to Admin Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="hero-stats">
+        <div class="hero-stat-box">
+            <span class="hero-stat-label">Verified Active Doctors</span>
+            <span class="hero-stat-value">{{ stats.doctors_count }}</span>
+        </div>
+        <div class="hero-stat-box">
+            <span class="hero-stat-label">Medical Specializations</span>
+            <span class="hero-stat-value">{{ stats.specializations_count }}</span>
+        </div>
+        <div class="hero-stat-box">
+            <span class="hero-stat-label">Consultations Scheduled</span>
+            <span class="hero-stat-value">{{ stats.appointments_count }}</span>
+        </div>
+    </div>
+</section>
+
+<section style="margin-bottom: 2.25rem;">
+    <div class="section-header">
+        <h2>Browse by Specialization</h2>
+        <a href="{{ url_for('patient.doctors') }}" class="btn btn-outline btn-sm">View All Doctors</a>
+    </div>
+    <div class="pill-row">
+        <a href="{{ url_for('patient.doctors') }}" class="spec-pill active">All Specializations</a>
+        {% for spec in specializations %}
+            <a href="{{ url_for('patient.doctors', specialization=spec) }}" class="spec-pill">{{ spec }}</a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="steps-grid">
+    <div class="card">
+        <span class="step-num">1</span>
+        <h3 style="margin: 0 0 0.4rem; font-size: 1.05rem;">Find a Specialist</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+            Filter our verified doctors by specialization, qualification, and consultation fee.
+        </p>
+    </div>
+    <div class="card">
+        <span class="step-num">2</span>
+        <h3 style="margin: 0 0 0.4rem; font-size: 1.05rem;">Pick Date &amp; Time Slot</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+            Choose your preferred consultation date and select an open 30-minute time slot.
+        </p>
+    </div>
+    <div class="card">
+        <span class="step-num">3</span>
+        <h3 style="margin: 0 0 0.4rem; font-size: 1.05rem;">Track Status Easily</h3>
+        <p style="margin: 0; color: var(--text-muted); font-size: 0.9rem;">
+            View confirmation status, read doctor notes, or cancel appointments anytime.
+        </p>
+    </div>
+</section>
+
+<section>
+    <div class="section-header">
+        <h2>Featured Doctors</h2>
+        <a href="{{ url_for('patient.doctors') }}">Explore full directory &rarr;</a>
+    </div>
+    <div class="grid-3">
+        {% for doc in featured_doctors %}
+            <article class="card doctor-card">
+                <div>
+                    <div class="doctor-header">
+                        <div class="avatar-circle">{{ doc.full_name.replace('Dr. ', '')[:2]|upper }}</div>
+                        <div>
+                            <h3 class="doctor-name">{{ doc.full_name }}</h3>
+                            <span class="spec-badge">{{ doc.specialization }}</span>
+                        </div>
+                    </div>
+                    <div class="doctor-meta" style="margin-top: 0.9rem;">
+                        <span><strong>Qualification:</strong> {{ doc.qualification }}</span>
+                        <span><strong>Experience:</strong> {{ doc.experience_years }} years</span>
+                    </div>
+                    {% if doc.bio %}
+                        <p class="doctor-bio" style="margin-top: 0.7rem;">{{ doc.bio }}</p>
+                    {% endif %}
+                </div>
+                <div class="doctor-footer">
+                    <div>
+                        <span class="fee-text">&#8377;{{ doc.consultation_fee }}</span>
+                        <span class="fee-sub">/ visit</span>
+                    </div>
+                    <a href="{{ url_for('patient.book_appointment', doctor_id=doc.id) }}" class="btn btn-primary btn-sm">Book Appointment</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

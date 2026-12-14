@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard | CareBook{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+    <div>
+        <h1 class="page-title">Doctor Dashboard</h1>
+        <p class="page-subtitle">{{ doctor.full_name }} &bull; {{ doctor.specialization }} ({{ doctor.qualification }})</p>
+    </div>
+    <a href="#availability" class="btn btn-teal btn-sm">Manage Availability</a>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Total Appointments</div>
+        <div class="stat-number">{{ counts.total }}</div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-label">Pending Review</div>
+        <div class="stat-number">{{ counts.Pending }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Confirmed</div>
+        <div class="stat-number">{{ counts.Confirmed }}</div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-label">Completed</div>
+        <div class="stat-number">{{ counts.Completed }}</div>
+    </div>
+</div>
+
+<section style="margin-bottom: 2.25rem;">
+    <div class="section-header">
+        <h2>Scheduled Appointments</h2>
+    </div>
+
+    <form action="{{ url_for('doctor.dashboard') }}" method="GET" class="filter-bar">
+        <div class="filter-group">
+            <label for="status" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Status</label>
+            <select id="status" name="status" class="form-control">
+                <option value="">All Statuses</option>
+                {% for st in statuses %}
+                    <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="date" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Date</label>
+            <input type="date" id="date" name="date" class="form-control" value="{{ date_filter }}">
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            {% if status_filter or date_filter %}
+                <a href="{{ url_for('doctor.dashboard') }}" class="btn btn-outline">Reset</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if appointments %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Date &amp; Slot</th>
+                        <th>Reason</th>
+                        <th>Current Status</th>
+                        <th>Update Status &amp; Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                        <tr>
+                            <td>#{{ appt.id }}</td>
+                            <td>
+                                <strong>{{ appt.patient_name }}</strong><br>
+                                <span style="font-size:0.82rem; color: var(--text-muted);">{{ appt.patient_phone }}</span><br>
+                                <span style="font-size:0.8rem; color: var(--text-muted);">{{ appt.patient_email }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ appt.appointment_date }}</strong><br>
+                                <span style="font-size:0.84rem; color: var(--text-muted);">{{ appt.time_slot }}</span>
+                            </td>
+                            <td>{{ appt.reason }}</td>
+                            <td>
+                                <span class="status-badge status-{{ appt.status|lower }}">{{ appt.status }}</span>
+                            </td>
+                            <td style="min-width: 240px;">
+                                <form action="{{ url_for('doctor.update_appointment_status', appointment_id=appt.id) }}" method="POST" style="display:flex; flex-direction:column; gap:0.45rem;">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <select name="status" class="form-control" style="padding:0.38rem 0.55rem; font-size:0.86rem;">
+                                        {% for st in statuses %}
+                                            <option value="{{ st }}" {% if appt.status == st %}selected{% endif %}>{{ st }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <input
+                                        type="text"
+                                        name="doctor_notes"
+                                        class="form-control"
+                                        style="padding:0.38rem 0.55rem; font-size:0.85rem;"
+                                        value="{{ appt.doctor_notes or '' }}"
+                                        placeholder="Optional consultation note..."
+                                        maxlength="500"
+                                    >
+                                    <button type="submit" class="btn btn-primary btn-sm">Save Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">No appointments found matching the selected filters.</div>
+    {% endif %}
+</section>
+
+<section id="availability">
+    <div class="section-header">
+        <h2>Manage Weekly Availability</h2>
+    </div>
+
+    <div class="grid-2" style="align-items: start;">
+        <div class="card">
+            <h3 style="margin: 0 0 1rem; font-size: 1.08rem;">Add Consultation Time Slot</h3>
+            <form action="{{ url_for('doctor.add_availability') }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+                <div class="form-group">
+                    <label for="day_of_week">Day of Week</label>
+                    <select id="day_of_week" name="day_of_week" class="form-control" required>
+                        {% for day in days_of_week %}
+                            <option value="{{ day }}">{{ day }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_time">Start Time</label>
+                        <input type="time" id="start_time" name="start_time" class="form-control" value="09:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="end_time">End Time</label>
+                        <input type="time" id="end_time" name="end_time" class="form-control" value="09:30" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-teal btn-block">+ Add Time Slot</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3 style="margin: 0 0 1rem; font-size: 1.08rem;">Configured Time Slots ({{ availability_slots|length }})</h3>
+            {% if availability_slots %}
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Time Slot</th>
+                                <th>State</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for slot in availability_slots %}
+                                <tr>
+                                    <td><strong>{{ slot.day_of_week }}</strong></td>
+                                    <td>{{ slot.start_time }} - {{ slot.end_time }}</td>
+                                    <td>
+                                        {% if slot.is_available %}
+                                            <span class="status-badge status-completed">Available</span>
+                                        {% else %}
+                                            <span class="status-badge status-cancelled">Paused</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                                            <form action="{{ url_for('doctor.toggle_availability', slot_id=slot.id) }}" method="POST">
+                                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-outline btn-sm">
+                                                    {% if slot.is_available %}Pause{% else %}Enable{% endif %}
+                                                </button>
+                                            </form>
+                                            <form action="{{ url_for('doctor.delete_availability', slot_id=slot.id) }}" method="POST" data-confirm="Delete this time slot?">
+                                                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                                <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">No availability slots added yet. Add a slot using the form.</div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

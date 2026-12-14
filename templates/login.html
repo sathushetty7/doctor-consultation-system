@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Login | CareBook{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="card">
+        <div class="page-header" style="margin-bottom: 1.1rem;">
+            <h1 class="page-title">Sign In to CareBook</h1>
+            <p class="page-subtitle">Access your patient, doctor, or administrator portal.</p>
+        </div>
+
+        <form action="{{ url_for('auth.login') }}" method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            {% if next_url %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+            {% endif %}
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ email }}" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Login</button>
+        </form>
+
+        <p style="margin: 1rem 0 0; font-size: 0.9rem; text-align: center; color: var(--text-muted);">
+            New patient? <a href="{{ url_for('auth.register') }}">Create an account</a>
+        </p>
+
+        <div class="demo-box">
+            <h3>Demo Credentials (Click to Autofill)</h3>
+            <div class="demo-list">
+                <div class="demo-item">
+                    <div>
+                        <strong>Patient:</strong> aarav.sharma@example.com / <code>Patient@123</code>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" data-demo-email="aarav.sharma@example.com" data-demo-password="Patient@123">Fill</button>
+                </div>
+                <div class="demo-item">
+                    <div>
+                        <strong>Doctor:</strong> ananya.rao@carebook.local / <code>Doctor@123</code>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" data-demo-email="ananya.rao@carebook.local" data-demo-password="Doctor@123">Fill</button>
+                </div>
+                <div class="demo-item">
+                    <div>
+                        <strong>Admin:</strong> admin@carebook.local / <code>Admin@123</code>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" data-demo-email="admin@carebook.local" data-demo-password="Admin@123">Fill</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

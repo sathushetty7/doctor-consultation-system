@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Patient Registration | CareBook{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="card">
+        <div class="page-header" style="margin-bottom: 1.1rem;">
+            <h1 class="page-title">Patient Registration</h1>
+            <p class="page-subtitle">Create your account to book and manage doctor appointments.</p>
+        </div>
+
+        <form action="{{ url_for('auth.register') }}" method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" class="form-control" value="{{ full_name }}" minlength="2" maxlength="100" placeholder="e.g., Aarav Sharma" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" value="{{ email }}" placeholder="you@example.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" class="form-control" value="{{ phone }}" placeholder="10-digit mobile number" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" minlength="6" placeholder="Min. 6 characters" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" minlength="6" placeholder="Re-enter password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Patient Account</button>
+        </form>
+
+        <p style="margin: 1rem 0 0; font-size: 0.9rem; text-align: center; color: var(--text-muted);">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

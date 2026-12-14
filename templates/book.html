@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment - {{ doctor.full_name }} | CareBook{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+    <div>
+        <h1 class="page-title">Book Consultation Appointment</h1>
+        <p class="page-subtitle">Select an appointment date and an open time slot below.</p>
+    </div>
+    <a href="{{ url_for('patient.doctors') }}" class="btn btn-outline btn-sm">&larr; Back to Doctors</a>
+</div>
+
+<div class="grid-2" style="align-items: start;">
+    <section class="card">
+        <div class="doctor-header">
+            <div class="avatar-circle">{{ doctor.full_name.replace('Dr. ', '')[:2]|upper }}</div>
+            <div>
+                <h2 class="doctor-name">{{ doctor.full_name }}</h2>
+                <span class="spec-badge">{{ doctor.specialization }}</span>
+            </div>
+        </div>
+
+        <div class="doctor-meta" style="margin-top: 1rem;">
+            <span><strong>Qualification:</strong> {{ doctor.qualification }}</span>
+            <span><strong>Experience:</strong> {{ doctor.experience_years }} years</span>
+            <span><strong>Consultation Fee:</strong> &#8377;{{ doctor.consultation_fee }}</span>
+        </div>
+
+        {% if doctor.bio %}
+            <p class="doctor-bio" style="margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border);">
+                {{ doctor.bio }}
+            </p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <form action="{{ url_for('patient.book_appointment', doctor_id=doctor.id) }}" method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="appointment_date">
+                    Appointment Date <span id="selected-day-label" style="font-weight:400; color: var(--teal);">({{ day_name }})</span>
+                </label>
+                <input
+                    type="date"
+                    id="appointment_date"
+                    name="appointment_date"
+                    class="form-control"
+                    min="{{ min_date }}"
+                    value="{{ selected_date }}"
+                    data-doctor-id="{{ doctor.id }}"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label>Available Time Slots</label>
+                <div id="slot-container">
+                    {% if slots %}
+                        <div class="slot-grid">
+                            {% for slot in slots %}
+                                <div class="slot-option">
+                                    <input
+                                        type="radio"
+                                        name="time_slot"
+                                        id="slot_{{ loop.index0 }}"
+                                        value="{{ slot.time_slot }}"
+                                        {% if slot.booked %}disabled{% endif %}
+                                        {% if selected_slot == slot.time_slot and not slot.booked %}checked{% endif %}
+                                        required
+                                    >
+                                    <label class="slot-label" for="slot_{{ loop.index0 }}">
+                                        {% if slot.booked %}
+                                            {{ slot.time_slot }} (Booked)
+                                        {% else %}
+                                            {{ slot.time_slot }}
+                                        {% endif %}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            No consultation slots configured for {{ day_name }}. Please choose another date.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="reason">Reason for Visit / Symptoms</label>
+                <textarea
+                    id="reason"
+                    name="reason"
+                    rows="3"
+                    class="form-control"
+                    minlength="3"
+                    maxlength="500"
+                    placeholder="Briefly describe your symptoms or reason for consultation..."
+                    required
+                >{{ reason }}</textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Confirm Appointment Booking</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

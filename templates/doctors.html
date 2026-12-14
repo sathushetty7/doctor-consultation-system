@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Find Doctors | CareBook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Available Doctors</h1>
+    <p class="page-subtitle">Filter doctors by specialization or name and book an open consultation slot.</p>
+</div>
+
+<form action="{{ url_for('patient.doctors') }}" method="GET" class="filter-bar">
+    <div class="filter-group">
+        <label for="q" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Search Doctor or Qualification</label>
+        <input type="text" id="q" name="q" class="form-control" value="{{ search_query }}" placeholder="e.g., Ananya, MBBS, Cardiology...">
+    </div>
+    <div class="filter-group">
+        <label for="specialization" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Specialization</label>
+        <select id="specialization" name="specialization" class="form-control">
+            <option value="">All Specializations</option>
+            {% for spec in specializations %}
+                <option value="{{ spec }}" {% if selected_spec == spec %}selected{% endif %}>{{ spec }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div style="display:flex; gap:0.5rem;">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        {% if selected_spec or search_query %}
+            <a href="{{ url_for('patient.doctors') }}" class="btn btn-outline">Reset</a>
+        {% endif %}
+    </div>
+</form>
+
+<div class="pill-row">
+    <a href="{{ url_for('patient.doctors', q=search_query) }}" class="spec-pill {% if not selected_spec %}active{% endif %}">All</a>
+    {% for spec in specializations %}
+        <a href="{{ url_for('patient.doctors', specialization=spec, q=search_query) }}" class="spec-pill {% if selected_spec == spec %}active{% endif %}">{{ spec }}</a>
+    {% endfor %}
+</div>
+
+{% if doctors %}
+    <div class="grid-3">
+        {% for doc in doctors %}
+            <article class="card doctor-card">
+                <div>
+                    <div class="doctor-header">
+                        <div class="avatar-circle">{{ doc.full_name.replace('Dr. ', '')[:2]|upper }}</div>
+                        <div>
+                            <h2 class="doctor-name">{{ doc.full_name }}</h2>
+                            <span class="spec-badge">{{ doc.specialization }}</span>
+                        </div>
+                    </div>
+                    <div class="doctor-meta" style="margin-top: 0.9rem;">
+                        <span><strong>Qualification:</strong> {{ doc.qualification }}</span>
+                        <span><strong>Experience:</strong> {{ doc.experience_years }} years</span>
+                        <span>
+                            <strong>Available Days:</strong>
+                            {% if doctor_days.get(doc.id) %}
+                                {{ doctor_days[doc.id]|join(', ') }}
+                            {% else %}
+                                By schedule update
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% if doc.bio %}
+                        <p class="doctor-bio" style="margin-top: 0.75rem;">{{ doc.bio }}</p>
+                    {% endif %}
+                </div>
+
+                <div class="doctor-footer">
+                    <div>
+                        <span class="fee-text">&#8377;{{ doc.consultation_fee }}</span>
+                        <span class="fee-sub">/ visit</span>
+                    </div>
+                    <a href="{{ url_for('patient.book_appointment', doctor_id=doc.id) }}" class="btn btn-teal btn-sm">Book Appointment</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p style="margin: 0 0 0.8rem;">No doctors matched your current filter criteria.</p>
+        <a href="{{ url_for('patient.doctors') }}" class="btn btn-outline btn-sm">Show All Doctors</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | CareBook{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
+    <div>
+        <h1 class="page-title">Administrator Dashboard</h1>
+        <p class="page-subtitle">Manage doctors, review registered patients, and oversee clinic appointments.</p>
+    </div>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="#doctors" class="btn btn-outline btn-sm">Doctors</a>
+        <a href="#patients" class="btn btn-outline btn-sm">Patients</a>
+        <a href="#appointments" class="btn btn-outline btn-sm">Appointments</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-label">Active Doctors</div>
+        <div class="stat-number">{{ stats.active_doctors }} <span style="font-size:0.9rem; font-weight:500; color:var(--text-muted);">/ {{ stats.total_doctors }}</span></div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-label">Registered Patients</div>
+        <div class="stat-number">{{ stats.total_patients }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Appointments</div>
+        <div class="stat-number">{{ stats.total_appointments }}</div>
+    </div>
+    <div class="stat-card teal">
+        <div class="stat-label">Today's Bookings</div>
+        <div class="stat-number">{{ stats.today_appointments }}</div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 2rem; display:flex; flex-wrap:wrap; gap:1rem; align-items:center; justify-content:space-between;">
+    <strong>Appointment Status Breakdown:</strong>
+    <div style="display:flex; flex-wrap:wrap; gap:0.7rem;">
+        <span class="status-badge status-pending">Pending: {{ stats.pending_appointments }}</span>
+        <span class="status-badge status-confirmed">Confirmed: {{ stats.confirmed_appointments }}</span>
+        <span class="status-badge status-completed">Completed: {{ stats.completed_appointments }}</span>
+        <span class="status-badge status-cancelled">Cancelled: {{ stats.cancelled_appointments }}</span>
+    </div>
+</div>
+
+<section id="doctors" style="margin-bottom: 2.5rem;">
+    <div class="section-header">
+        <h2>Manage Doctors</h2>
+    </div>
+
+    {% if editing_doctor %}
+        <div class="card" style="margin-bottom: 1.5rem; border-left: 4px solid var(--teal);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                <h3 style="margin:0; font-size:1.1rem;">Edit Doctor: {{ editing_doctor.full_name }}</h3>
+                <a href="{{ url_for('admin.dashboard') }}#doctors" class="btn btn-outline btn-sm">Cancel Edit</a>
+            </div>
+            <form action="{{ url_for('admin.edit_doctor', doctor_id=editing_doctor.id) }}" method="POST">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit_full_name">Full Name</label>
+                        <input type="text" id="edit_full_name" name="full_name" class="form-control" value="{{ editing_doctor.full_name }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_email">Email</label>
+                        <input type="email" id="edit_email" name="email" class="form-control" value="{{ editing_doctor.email }}" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit_phone">Phone</label>
+                        <input type="tel" id="edit_phone" name="phone" class="form-control" value="{{ editing_doctor.phone }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_specialization">Specialization</label>
+                        <input type="text" list="spec-list" id="edit_specialization" name="specialization" class="form-control" value="{{ editing_doctor.specialization }}" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit_qualification">Qualification</label>
+                        <input type="text" id="edit_qualification" name="qualification" class="form-control" value="{{ editing_doctor.qualification }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_experience">Experience (Years)</label>
+                        <input type="number" id="edit_experience" name="experience_years" class="form-control" min="0" max="70" value="{{ editing_doctor.experience_years }}" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit_fee">Consultation Fee (&#8377;)</label>
+                        <input type="number" id="edit_fee" name="consultation_fee" class="form-control" min="0" max="50000" value="{{ editing_doctor.consultation_fee }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_active">Account Status</label>
+                        <select id="edit_active" name="is_active" class="form-control">
+                            <option value="1" {% if editing_doctor.is_active == 1 %}selected{% endif %}>Active</option>
+                            <option value="0" {% if editing_doctor.is_active == 0 %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit_bio">Short Bio</label>
+                    <textarea id="edit_bio" name="bio" rows="2" class="form-control" maxlength="500">{{ editing_doctor.bio or '' }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-teal">Save Doctor Changes</button>
+            </form>
+        </div>
+    {% endif %}
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <h3 style="margin: 0 0 1rem; font-size: 1.08rem;">Add New Doctor</h3>
+        <form action="{{ url_for('admin.add_doctor') }}" method="POST">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <datalist id="spec-list">
+                {% for spec in specializations %}
+                    <option value="{{ spec }}">
+                {% endfor %}
+            </datalist>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="doc_full_name">Full Name</label>
+                    <input type="text" id="doc_full_name" name="full_name" class="form-control" placeholder="Dr. Neha Kapoor" required>
+                </div>
+                <div class="form-group">
+                    <label for="doc_email">Email</label>
+                    <input type="email" id="doc_email" name="email" class="form-control" placeholder="neha.kapoor@carebook.local" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="doc_phone">Phone</label>
+                    <input type="tel" id="doc_phone" name="phone" class="form-control" placeholder="9845100199" required>
+                </div>
+                <div class="form-group">
+                    <label for="doc_password">Initial Password</label>
+                    <input type="password" id="doc_password" name="password" class="form-control" minlength="6" placeholder="Min. 6 chars" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="doc_spec">Specialization</label>
+                    <input type="text" list="spec-list" id="doc_spec" name="specialization" class="form-control" placeholder="e.g., Cardiology" required>
+                </div>
+                <div class="form-group">
+                    <label for="doc_qual">Qualification</label>
+                    <input type="text" id="doc_qual" name="qualification" class="form-control" placeholder="MBBS, MD" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="doc_exp">Experience (Years)</label>
+                    <input type="number" id="doc_exp" name="experience_years" class="form-control" min="0" max="70" value="5" required>
+                </div>
+                <div class="form-group">
+                    <label for="doc_fee">Consultation Fee (&#8377;)</label>
+                    <input type="number" id="doc_fee" name="consultation_fee" class="form-control" min="0" max="50000" value="500" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="doc_bio">Short Bio</label>
+                <textarea id="doc_bio" name="bio" rows="2" class="form-control" maxlength="500" placeholder="Areas of expertise and clinical focus..."></textarea>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="default_schedule" checked>
+                    <span>Create default weekday availability (Mon&ndash;Fri)</span>
+                </label>
+                <button type="submit" class="btn btn-primary">+ Add Doctor</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3 style="margin: 0 0 0.75rem; font-size: 1.08rem;">Doctors Directory ({{ doctors|length }})</h3>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Specialization</th>
+                        <th>Experience</th>
+                        <th>Fee</th>
+                        <th>Appointments</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in doctors %}
+                        <tr>
+                            <td>
+                                <strong>{{ doc.full_name }}</strong><br>
+                                <span style="font-size:0.8rem; color:var(--text-muted);">{{ doc.email }} &bull; {{ doc.phone }}</span><br>
+                                <span style="font-size:0.78rem; color:var(--text-muted);">{{ doc.qualification }}</span>
+                            </td>
+                            <td><span class="spec-badge">{{ doc.specialization }}</span></td>
+                            <td>{{ doc.experience_years }} yrs</td>
+                            <td>&#8377;{{ doc.consultation_fee }}</td>
+                            <td>{{ doc.appointment_count }}</td>
+                            <td>
+                                {% if doc.is_active %}
+                                    <span class="status-badge status-completed">Active</span>
+                                {% else %}
+                                    <span class="status-badge status-cancelled">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                                    <a href="{{ url_for('admin.dashboard', edit_doctor=doc.id) }}#doctors" class="btn btn-outline btn-sm">Edit</a>
+                                    <form action="{{ url_for('admin.delete_doctor', doctor_id=doc.id) }}" method="POST" data-confirm="Remove {{ doc.full_name }} and all their schedule/appointment records?">
+                                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-danger-outline btn-sm">Remove</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section id="patients" style="margin-bottom: 2.5rem;">
+    <div class="section-header">
+        <h2>Registered Patients ({{ patients|length }})</h2>
+    </div>
+    {% if patients %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Bookings</th>
+                        <th>Registered On</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pat in patients %}
+                        <tr>
+                            <td>#{{ pat.id }}</td>
+                            <td><strong>{{ pat.full_name }}</strong></td>
+                            <td>{{ pat.email }}</td>
+                            <td>{{ pat.phone }}</td>
+                            <td>{{ pat.appointment_count }}</td>
+                            <td>{{ pat.created_at }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">No registered patients yet.</div>
+    {% endif %}
+</section>
+
+<section id="appointments">
+    <div class="section-header">
+        <h2>All Appointments ({{ appointments|length }})</h2>
+    </div>
+
+    <form action="{{ url_for('admin.dashboard') }}#appointments" method="GET" class="filter-bar">
+        <div class="filter-group">
+            <label for="appt_status" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Status</label>
+            <select id="appt_status" name="status" class="form-control">
+                <option value="">All Statuses</option>
+                {% for st in statuses %}
+                    <option value="{{ st }}" {% if appt_status_filter == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label for="appt_doctor" style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:0.3rem;">Doctor</label>
+            <select id="appt_doctor" name="doctor_id" class="form-control">
+                <option value="">All Doctors</option>
+                {% for doc in doctors %}
+                    <option value="{{ doc.id }}" {% if appt_doctor_filter == (doc.id|string) %}selected{% endif %}>{{ doc.full_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            {% if appt_status_filter or appt_doctor_filter %}
+                <a href="{{ url_for('admin.dashboard') }}#appointments" class="btn btn-outline">Reset</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if appointments %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date &amp; Slot</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Manage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                        <tr>
+                            <td>#{{ appt.id }}</td>
+                            <td>
+                                <strong>{{ appt.patient_name }}</strong><br>
+                                <span style="font-size:0.8rem; color:var(--text-muted);">{{ appt.patient_phone }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ appt.doctor_name }}</strong><br>
+                                <span style="font-size:0.8rem; color:var(--text-muted);">{{ appt.specialization }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ appt.appointment_date }}</strong><br>
+                                <span style="font-size:0.82rem; color:var(--text-muted);">{{ appt.time_slot }}</span>
+                            </td>
+                            <td>{{ appt.reason }}</td>
+                            <td>
+                                <span class="status-badge status-{{ appt.status|lower }}">{{ appt.status }}</span>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('admin.update_appointment_status', appointment_id=appt.id) }}" method="POST" style="display:flex; gap:0.4rem; align-items:center;">
+                                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                                    <select name="status" class="form-control" style="padding:0.35rem 0.5rem; font-size:0.84rem; min-width:115px;">
+                                        {% for st in statuses %}
+                                            <option value="{{ st }}" {% if appt.status == st %}selected{% endif %}>{{ st }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">No appointments matched the selected filters.</div>
+    {% endif %}
+</section>
+{% endblock %}
